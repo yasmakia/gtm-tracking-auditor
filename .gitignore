@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+.env
+.streamlit/secrets.toml
+.venv/
+# Real container exports: keep them private
+*.private.json
