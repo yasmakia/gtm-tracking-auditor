@@ -1,0 +1,8 @@
+event_name,description,parameters
+page_view,Page displayed,
+cta_click,Click on a main button,cta_name;cta_location
+generate_lead,Contact form sent,form_name
+newsletter_signup,Newsletter form sent,
+purchase,Order confirmed,transaction_id;value;currency;items
+add_to_cart,Product added to the cart,value;currency;items
+file_download,PDF guide downloaded,
