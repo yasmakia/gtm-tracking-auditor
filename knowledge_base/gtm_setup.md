@@ -12,6 +12,10 @@ Source: https://support.google.com/tagmanager/answer/9442095
 The site pushes an object to the data layer, for example `{event: 'form_sent', form_name: 'contact'}`. A Custom Event trigger listens to the event name, and a Data Layer Variable reads `form_name` so the tag can send it as an event parameter. Nested keys use dots, as in `ecommerce.transaction_id`.
 Source: https://developers.google.com/tag-platform/tag-manager/datalayer
 
+## Stale parameters in the data layer
+GTM merges each push into its data model and keeps every value until another push overwrites it. A generic event tag sends the same parameters for every event, so an event that doesn't set one of them can carry the old value of a previous event. Reset the parameters to `undefined` in each push. Values are cleared when a new page loads.
+Source: https://developers.google.com/tag-platform/tag-manager/datalayer
+
 ## Duplicate events and double counting
 Duplicate events happen when two tags send the same event on the same trigger, when a tag was copied and left in place, or when GA4 is installed both in the page code and in GTM. One user action is then counted several times, which inflates conversions.
 
