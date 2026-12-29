@@ -10,7 +10,7 @@ Most tracking bugs don't throw an error. GTM looks fine, GA4 receives data, and 
 
 ```
 GTM export (JSON) ──┐
-                    ├──► 25 fixed rules ──► findings ──► retrieval in the notes ──► report with sources
+                    ├──► 26 fixed rules ──► findings ──► retrieval in the notes ──► report with sources
 Tracking plan (CSV) ┘                          │                    │
                                                └──► Claude (optional): plain-language impact
 ```
@@ -59,6 +59,7 @@ Only the findings are sent to the API, including tag names and the parameter set
 | **Tracking plan** | Planned event never sent, name with a different case, missing parameters, undocumented events |
 | **GA4 setup** | Invalid or reserved names, incomplete `purchase`, several measurement IDs, Universal Analytics leftovers |
 | **Double counting** | Identical tags, or different tags sending the same event at the same time |
+| **Data layer** | Generic tags that can send parameters left over from an earlier event |
 | **Privacy** | Parameters that look like personal data, `_ga` cookie longer than 13 months |
 | **Consent** | Marketing pixels with no consent check, returning visitors who may never be measured |
 | **Container** | Tags without a trigger, broken references, unused or paused items |
@@ -81,7 +82,7 @@ pytest
 python evaluate.py   # does each rule find the right section of the notes?
 ```
 
-The first result is the expected section for 25 rules out of 25. I wrote both the queries and the notes, so this protects against regressions. It isn't a measure of accuracy on unknown questions.
+The first result is the expected section for 26 rules out of 26. I wrote both the queries and the notes, so this protects against regressions. It isn't a measure of accuracy on unknown questions.
 
 The AI step is tested with a fake client, including replies that invent findings or sources.
 
@@ -101,7 +102,7 @@ app.py              Streamlit web app
 auditor/
   container.py      reads the GTM export
   plan.py           reads the tracking plan
-  rules.py          the 25 rules
+  rules.py          the 26 rules
   retrieval.py      finds the matching notes (BM25)
   explain.py        explanations by Claude, with checked citations
   report.py         Markdown report
