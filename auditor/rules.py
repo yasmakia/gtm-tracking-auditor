@@ -61,6 +61,7 @@ QUERIES = {
     "internal-traffic-unverified": "internal traffic traffic_type tt parameter",
     "tag-without-trigger": "a trigger defines when a tag fires",
     "broken-reference": "variable holds a value used by tags and triggers",
+    "stale-parameters": "data layer keeps old values stale parameters generic tag reset undefined",
     "unused-item": "container clean up unused items",
     "paused-tag": "container clean up unused items",
     "plan-name-mismatch": "event names are case sensitive naming rules",
@@ -371,6 +372,32 @@ def check_duplicates(c: Container) -> list[Finding]:
     return out
 
 
+# ---------- Data layer ----------
+
+def check_stale_parameters(c: Container) -> list[Finding]:
+    """One tag for several events: a value pushed by one event can leave with the next one."""
+    hits = []
+    for tag in Sent(c).dynamic:
+        triggers = [c.trigger(i) for i in tag.firing]
+        listed = {n for t in triggers if t for n in t.listed_events() or []}
+        open_ended = any(t and t.listed_events() is None for t in triggers)
+        if len(listed) < 2 and not open_ended:
+            continue
+        kept = [name for name, value in c.event_params(tag).items()
+                if (var := c.variable(value)) and var.type == "v"]
+        if kept:
+            hits.append(f"{tag.name}: {', '.join(kept)}")
+    return [Finding(
+        "stale-parameters", "medium", "One tag for several events: check for stale parameters",
+        "GTM keeps data layer values until something overwrites them. If an event doesn't set all these "
+        "parameters, it can leave with values from an earlier event. The export can't show how the page "
+        "pushes its events, so this is a point to verify.",
+        "In the page code, reset every parameter to `undefined` in each push. Then trigger two different "
+        "events in a row and read the second /g/collect hit.",
+        hits,
+    )] if hits else []
+
+
 # ---------- Consent ----------
 
 def check_consent(c: Container) -> list[Finding]:
@@ -504,7 +531,7 @@ def check_hygiene(c: Container) -> list[Finding]:
     return out
 
 
-CHECKS = (check_event_names, check_purchase, check_pii, check_measurement, check_duplicates,
+CHECKS = (check_event_names, check_purchase, check_pii, check_measurement, check_duplicates, check_stale_parameters,
           check_consent, check_google_tag, check_hygiene)
 
 
