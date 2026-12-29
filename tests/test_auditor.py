@@ -55,7 +55,7 @@ def test_example_finds_every_planted_mistake():
     found = {f.rule for f in run_audit(c, load_plan(ROOT / "examples/tracking_plan.csv"))}
     assert found == {
         "plan-name-mismatch", "plan-event-missing", "plan-event-automatic", "plan-parameter-missing",
-        "event-not-in-plan", "purchase-incomplete", "possible-pii", "duplicate-event",
+        "event-not-in-plan", "stale-parameters", "purchase-incomplete", "possible-pii", "duplicate-event",
         "vendor-without-consent", "consent-not-reviewed", "returning-visitors-at-risk",
         "tag-without-trigger", "broken-reference", "legacy-universal-analytics",
         "cookie-default-lifetime", "internal-traffic-unverified", "unused-item", "paused-tag"}
@@ -124,6 +124,18 @@ def test_parameters_from_a_shared_settings_variable_count():
     tag = event_tag(2, "Sign up", "sign_up", ["11"], extra=[ex.text("eventSettingsVariable", "{{Shared}}")])
     c = container([google_tag(), tag], [CONSENT, ex.custom_event(11, "CE", "EQUALS", "sign_up")], [shared])
     assert rules(c, "event_name,parameters\nsign_up,plan\n") == {}
+
+
+@pytest.mark.parametrize("event, regex, value, expected", [
+    ("{{Event}}", "^(a|b)$", "{{DLV}}", True),
+    ("{{Event}}", "^(a)$", "{{DLV}}", False),       # one event only
+    ("{{Event}}", "^(a|b)$", "fixed", False),       # not read from the data layer
+    ("a", "^(a|b)$", "{{DLV}}", False)])            # not a generic tag
+def test_stale_parameters(event, regex, value, expected):
+    c = container([google_tag(), event_tag(2, "T", event, ["11"], {"p": value})],
+                  [CONSENT, ex.custom_event(11, "CE", "MATCH_REGEX", regex)],
+                  [ex.variable(1, "DLV", "v", [ex.text("name", "p")])])
+    assert ("stale-parameters" in rules(c)) is expected
 
 
 def test_purchase_with_ecommerce_data_is_complete():
