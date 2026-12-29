@@ -2,7 +2,7 @@
 
 9 tags · 5 triggers · 4 variables
 
-🔴 9 high · 🟠 4 medium · 🟡 5 low
+🔴 9 high · 🟠 5 medium · 🟡 5 low
 
 ## 🔴 High
 
@@ -129,6 +129,16 @@ Universal Analytics no longer processes data. These tags only add weight.
 - `UA - Pageview`
 
 Source: [Universal Analytics is over](https://support.google.com/analytics/answer/11583528) — rule `legacy-universal-analytics`
+
+### One tag for several events: check for stale parameters
+
+GTM keeps data layer values until something overwrites them. If an event doesn't set all these parameters, it can leave with values from an earlier event. The export can't show how the page pushes its events, so this is a point to verify.
+
+**Fix:** In the page code, reset every parameter to `undefined` in each push. Then trigger two different events in a row and read the second /g/collect hit.
+
+- `GA4 - Generic events: cta_name`
+
+Source: [Stale parameters in the data layer](https://developers.google.com/tag-platform/tag-manager/datalayer) — rule `stale-parameters`
 
 ### 1 tag(s) with consent settings never reviewed
 
