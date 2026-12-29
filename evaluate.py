@@ -31,6 +31,7 @@ EXPECTED = {
     "internal-traffic-unverified": "Internal traffic",
     "tag-without-trigger": "Tags, triggers and variables",
     "broken-reference": "Tags, triggers and variables",
+    "stale-parameters": "Stale parameters in the data layer",
     "unused-item": "Container clean up",
     "paused-tag": "Container clean up",
 }
