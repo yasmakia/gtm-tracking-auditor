@@ -2,6 +2,8 @@
 
 [![Tests](https://github.com/yasmakia/gtm-tracking-auditor/actions/workflows/tests.yml/badge.svg)](https://github.com/yasmakia/gtm-tracking-auditor/actions/workflows/tests.yml)
 
+**[Try the live demo](https://gtm-tracking-auditor.streamlit.app/)**: an example is ready, no install and no account needed. If the app is asleep, click the button to wake it up.
+
 Compare a **Google Tag Manager container** with its **GA4 tracking plan**, and find what makes the data wrong: missing events, double counting, personal data, consent gaps.
 
 Most tracking bugs don't throw an error. GTM looks fine, GA4 receives data, and the numbers are quietly wrong. This tool looks for those cases.
