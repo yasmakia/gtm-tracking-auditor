@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "examples"))
 
 import build_example as ex  # noqa: E402
 from auditor.container import ContainerError, parse_container  # noqa: E402
-from auditor.explain import attach_passages, explain  # noqa: E402
+from auditor.explain import MAX_EXPLAINED, attach_passages, explain  # noqa: E402
 from auditor.plan import PlanError, load_plan, parse_plan  # noqa: E402
 from auditor.report import to_markdown  # noqa: E402
 from auditor.rules import looks_like_pii, run_audit  # noqa: E402
@@ -230,6 +230,14 @@ def test_ai_never_receives_the_raw_container():
             client=fake_client('{"summary": "", "findings": []}', calls))
     prompt = calls[0]["messages"][0]["content"]
     assert "Meta Pixel" in prompt and "fbq(" not in prompt
+
+
+def test_ai_is_told_the_totals_of_the_whole_audit():
+    calls = []
+    items = attach_passages(run_audit(parse_container(ex.container)))
+    explain(items, client=fake_client('{"summary": "", "findings": []}', calls))
+    assert len(items) > MAX_EXPLAINED  # otherwise this test proves nothing
+    assert f'"all": {len(items)}' in calls[0]["messages"][0]["content"]
 
 
 def test_names_from_the_file_cannot_inject_markdown():
